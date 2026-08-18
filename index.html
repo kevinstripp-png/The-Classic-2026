@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#153824">
+<link rel="manifest" href="manifest.webmanifest">
+<title>The Classic 2026</title>
+<style>
+:root {
+ --green:#153824; --green2:#24583a; --cream:#f6f3e8; --card:#fff; --ink:#17241b;
+ --muted:#6b756d; --line:#dfe5df; --gold:#b69245; --soft:#eaf1eb; --danger:#9c3d3d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{padding-bottom:92px}
+header{background:linear-gradient(180deg,var(--green),#0f2b1a);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 22px}
+.kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+h1{margin:3px 0 2px;font-size:30px;line-height:1} .subtitle{opacity:.8;font-size:14px}
+main{max-width:760px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 5px 20px #0000000a}
+.hero{background:linear-gradient(135deg,#fff,#edf4ee)}
+.daytitle{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.daytitle h2{margin:0;font-size:23px}
+.badge{display:inline-block;border-radius:999px;padding:5px 9px;background:var(--soft);font-weight:800;font-size:12px}
+.match{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:15px}
+.team{font-weight:800} .team.right{text-align:right}
+.vs{font-size:12px;color:var(--muted);font-weight:900}
+.btn{display:block;width:100%;margin-top:14px;border:none;border-radius:14px;padding:15px;font-size:17px;font-weight:900;background:var(--green2);color:#fff}
+.btn.secondary{background:var(--soft);color:var(--green)} .btn.danger{background:#f5e7e7;color:var(--danger)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:20}
+.nav button{border:0;background:transparent;padding:8px 4px;color:var(--muted);font-weight:800;font-size:11px}
+.nav button.active{color:var(--green2)}
+.nav span{display:block;font-size:20px;margin-bottom:2px}
+.hidden{display:none}
+.holehead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.holebig{font-size:32px;font-weight:950} .meta{font-size:13px;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pager button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-weight:900}
+.playerrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.playername{font-weight:900;font-size:17px} .playerstats{font-size:12px;color:var(--muted)}
+.stepper{display:grid;grid-template-columns:44px 52px 44px;align-items:center}
+.stepper button{width:44px;height:44px;border:0;border-radius:12px;background:var(--soft);font-size:24px;font-weight:900;color:var(--green)}
+.stepper .score{text-align:center;font-size:22px;font-weight:950}
+.matchbox{background:var(--green);color:#fff;border-radius:14px;padding:13px;margin-top:10px}
+.matchscore{font-size:26px;font-weight:950}
+.small{font-size:12px;opacity:.8}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 5px;border-bottom:1px solid var(--line);text-align:center;font-size:13px}
+th:first-child,td:first-child{text-align:left}
+.leader{font-weight:950;color:var(--green2)}
+.rules li{margin-bottom:10px;line-height:1.35}
+.notice{font-size:12px;color:var(--muted);line-height:1.4}
+</style>
+</head>
+<body>
+<header>
+<div class="kicker">Turning Stone Resort</div>
+<h1>The Classic 2026</h1>
+<div class="subtitle">Brown • Stripp • SK • Davis</div>
+</header>
+
+<main>
+<section id="homeView"></section>
+<section id="scoreView" class="hidden"></section>
+<section id="standingsView" class="hidden"></section>
+<section id="rulesView" class="hidden"></section>
+</main>
+
+<nav class="nav">
+<button data-nav="home" class="active"><span>🏠</span>Home</button>
+<button data-nav="score"><span>⛳</span>Score</button>
+<button data-nav="standings"><span>🏆</span>Standings</button>
+<button data-nav="rules"><span>📋</span>Rules</button>
+</nav>
+
+<script>
+const PLAYERS = {"Brown": 15, "Stripp": 15, "SK": 18, "Davis": 14};
+const ROUNDS = [{"day": 1, "name": "Kaluhyat", "format": "Best Ball", "teams": [["Brown", "Stripp"], ["SK", "Davis"]], "par": [5, 4, 4, 4, 3, 5, 4, 3, 4, 4, 5, 4, 5, 4, 3, 4, 3, 4], "si": [14, 8, 12, 16, 18, 2, 6, 10, 4, 17, 1, 5, 7, 9, 15, 3, 13, 11]}, {"day": 2, "name": "Shenendoah", "format": "Combined Net", "teams": [["Brown", "SK"], ["Stripp", "Davis"]], "par": [4, 4, 3, 5, 4, 4, 4, 5, 3, 5, 4, 3, 4, 3, 4, 4, 4, 5], "si": [5, 9, 13, 3, 7, 1, 17, 11, 15, 12, 14, 16, 10, 6, 8, 18, 2, 4]}, {"day": 3, "name": "Atunyote", "format": "Best Ball", "teams": [["Brown", "Davis"], ["Stripp", "SK"]], "par": [4, 4, 3, 4, 5, 3, 4, 5, 4, 4, 3, 5, 4, 4, 4, 3, 4, 5], "si": [17, 7, 11, 13, 9, 15, 5, 3, 1, 14, 8, 12, 10, 18, 4, 16, 2, 6]}];
+let state = JSON.parse(localStorage.getItem("classic2026v2") || "{}");
+state.scores ??= {};
+state.activeRound ??= 0;
+state.activeHole ??= 0;
+for (const r of ROUNDS) {
+  state.scores[r.name] ??= {};
+  for (const p of Object.keys(PLAYERS)) state.scores[r.name][p] ??= Array(18).fill(null);
+}
+function save() { localStorage.setItem("classic2026v2", JSON.stringify(state)); }
+
+function strokes(player, si) {
+  const h=PLAYERS[player], base=Math.floor(h/18), rem=h%18;
+  return base + (si<=rem ? 1:0);
+}
+function net(player,gross,si) {
+  return gross==null ? null : Number(gross)-strokes(player,si);
+}
+function sf(player,gross,par,si) {
+  const n=net(player,gross,si); return n==null ? 0 : Math.max(0,2+(par-n));
+}
+function roundStats(r,p) {
+  const a=state.scores[r.name][p]; let gross=0, netT=0, points=0, holes=0;
+  a.forEach((g,i)=>{if(g!=null){holes++;gross+=+g;netT+=net(p,g,r.si[i]);points+=sf(p,g,r.par[i],r.si[i]);}});
+  return {gross,net:netT,points,holes};
+}
+function holeMatch(r,i) {
+  const [t1,t2]=r.teams;
+  const ns=(team)=>team.map(p=>net(p,state.scores[r.name][p][i],r.si[i]));
+  const a=ns(t1),b=ns(t2);
+  if(a.some(x=>x==null)||b.some(x=>x==null)) return null;
+  let x,y;
+  if(r.format==="Best Ball"){x=Math.min(...a);y=Math.min(...b)} else {x=a[0]+a[1];y=b[0]+b[1]}
+  if(x<y)return [1,0]; if(y<x)return [0,1]; return [.5,.5];
+}
+function matchTotal(r, upto=18) {
+  let a=0,b=0,played=0;
+  for(let i=0;i<upto;i++){const m=holeMatch(r,i); if(m){a+=m[0];b+=m[1];played++;}}
+  return {a,b,played};
+}
+function show(view) {
+  for (const id of ["homeView","scoreView","standingsView","rulesView"]) document.getElementById(id).classList.add("hidden");
+  document.getElementById(view+"View").classList.remove("hidden");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.nav===view));
+  if(view==="home") renderHome();
+  if(view==="score") renderScore();
+  if(view==="standings") renderStandings();
+  if(view==="rules") renderRules();
+}
+function renderHome(){
+  let h=`<div class="card hero"><div class="kicker" style="color:#24583a">Tournament</div><h2 style="margin:3px 0 6px">Three days. Three partners. One Classic.</h2><div class="notice">Tap a round to enter scores. Everything is saved automatically on this device.</div></div>`;
+  ROUNDS.forEach((r,idx)=>{
+    const mt=matchTotal(r);
+    h+=`<div class="card">
+      <div class="daytitle"><div><div class="kicker" style="color:#24583a">Day ${r.day}</div><h2>${r.name}</h2></div><span class="badge">${r.format}</span></div>
+      <div class="match"><div class="team">${r.teams[0].join(" + ")}</div><div class="vs">VS</div><div class="team right">${r.teams[1].join(" + ")}</div></div>
+      <div class="matchbox"><div class="small">${mt.played} holes scored</div><div class="matchscore">${mt.a} – ${mt.b}</div></div>
+      <button class="btn" onclick="startRound(${idx})">${mt.played ? "Continue Round" : "Start Round"}</button>
+    </div>`;
+  });
+  document.getElementById("homeView").innerHTML=h;
+}
+function startRound(i){state.activeRound=i; state.activeHole=0; save(); show("score");}
+function changeHole(d){state.activeHole=Math.max(0,Math.min(17,state.activeHole+d));save();renderScore();}
+function setScore(player,delta){
+  const r=ROUNDS[state.activeRound], i=state.activeHole;
+  let cur=state.scores[r.name][player][i];
+  if(cur==null) cur=r.par[i];
+  cur=Math.max(1,Math.min(15,cur+delta));
+  state.scores[r.name][player][i]=cur;save();renderScore();
+}
+function renderScore(){
+  const r=ROUNDS[state.activeRound], i=state.activeHole, mt=matchTotal(r,i+1);
+  let h=`<div class="card">
+    <div class="daytitle"><div><div class="kicker" style="color:#24583a">Day ${r.day} • ${r.name}</div><h2>${r.format}</h2></div><span class="badge">Hole ${i+1} / 18</span></div>
+    <div class="pager"><button onclick="changeHole(-1)">← Previous</button><button onclick="changeHole(1)">Next →</button></div>
+    <div class="holehead"><div><div class="holebig">Hole ${i+1}</div><div class="meta">Par ${r.par[i]} • Stroke Index ${r.si[i]}</div></div></div>
+  </div>`;
+  h+=`<div class="card">`;
+  for(const p of Object.keys(PLAYERS)){
+    const g=state.scores[r.name][p][i];
+    const n=net(p,g,r.si[i]); const pts=g==null?"-":sf(p,g,r.par[i],r.si[i]);
+    h+=`<div class="playerrow"><div><div class="playername">${p}</div><div class="playerstats">HCP ${PLAYERS[p]} • Net ${n??"-"} • Stableford ${pts}</div></div>
+      <div class="stepper"><button onclick="setScore('${p}',-1)">−</button><div class="score">${g??"–"}</div><button onclick="setScore('${p}',1)">+</button></div></div>`;
+  }
+  h+=`</div><div class="card"><div class="small">MATCH THROUGH HOLE ${i+1}</div><div class="matchscore">${r.teams[0].join(" + ")} &nbsp; ${mt.a} – ${mt.b} &nbsp; ${r.teams[1].join(" + ")}</div></div>`;
+  document.getElementById("scoreView").innerHTML=h;
+}
+function renderStandings(){
+  const totals=Object.keys(PLAYERS).map(p=>{
+    let points=0,gross=0,holes=0;
+    ROUNDS.forEach(r=>{const s=roundStats(r,p);points+=s.points;gross+=s.gross;holes+=s.holes;});
+    return {p,points,gross,holes};
+  }).sort((a,b)=>b.points-a.points);
+  let h=`<div class="card"><h2 style="margin-top:0">Individual Stableford</h2><table><tr><th>Player</th><th>HCP</th><th>Pts</th><th>Gross</th></tr>`;
+  totals.forEach((x,i)=>h+=`<tr><td class="${i===0?"leader":""}">${i+1}. ${x.p}</td><td>${PLAYERS[x.p]}</td><td><b>${x.points}</b></td><td>${x.holes?x.gross:"-"}</td></tr>`);
+  h+=`</table></div><div class="card"><h2 style="margin-top:0">Team Matches</h2>`;
+  ROUNDS.forEach(r=>{const m=matchTotal(r); h+=`<div class="playerrow"><div><div class="playername">${r.name}</div><div class="playerstats">${r.teams[0].join(" + ")} vs ${r.teams[1].join(" + ")}</div></div><div class="matchscore">${m.a} – ${m.b}</div></div>`;});
+  h+=`</div><div class="card"><button class="btn secondary" onclick="exportScores()">Export Tournament Data</button><button class="btn danger" onclick="resetAll()">Reset All Scores</button></div>`;
+  document.getElementById("standingsView").innerHTML=h;
+}
+function exportScores(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="the-classic-2026-scores.json";a.click();URL.revokeObjectURL(a.href);
+}
+function resetAll(){if(confirm("Clear all scores for The Classic 2026?")){localStorage.removeItem("classic2026v2");location.reload();}}
+function renderRules(){
+  document.getElementById("rulesView").innerHTML=`<div class="card rules"><h2 style="margin-top:0">Tournament Rules</h2>
+  <ul>
+    <li><b>Individual:</b> 54-hole net Stableford. Net double bogey or worse = 0, bogey = 1, par = 2, birdie = 3, eagle = 4, albatross = 5.</li>
+    <li><b>Day 1 – Kaluhyat:</b> Brown + Stripp vs SK + Davis, Best Ball.</li>
+    <li><b>Day 2 – Shenendoah:</b> Brown + SK vs Stripp + Davis, Combined Net.</li>
+    <li><b>Day 3 – Atunyote:</b> Brown + Davis vs Stripp + SK, Best Ball.</li>
+    <li><b>Team scoring:</b> Each hole is worth 1 point. Tied hole = ½ point each.</li>
+    <li><b>Handicaps:</b> Brown 15, Stripp 15, SK 18, Davis 14.</li>
+  </ul>
+  <div class="notice">This app stores scores in the browser on each device. If four people use separate phones, their score data will not automatically sync with each other.</div>
+  </div>`;
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>show(b.dataset.nav));
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+show("home");
+</script>
+</body>
+</html>

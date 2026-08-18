@@ -1,0 +1,16 @@
+{
+  "name": "The Classic 2026",
+  "short_name": "Classic 2026",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f3e8",
+  "theme_color": "#153824",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
